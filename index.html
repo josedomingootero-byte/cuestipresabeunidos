@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario: La Organización y sus Características</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="w-full max-w-2xl bg-white rounded-2xl shadow-xl overflow-hidden fade-in">
+        <!-- Header -->
+        <div class="bg-indigo-600 p-6 text-white text-center">
+            <h1 class="text-2xl font-bold">La Organización y sus Características</h1>
+            <p class="text-indigo-100 mt-2">Activador de Saberes Previos</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-200 h-2">
+            <div id="progress-bar" class="bg-indigo-400 h-2 transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <div class="p-8">
+            <!-- Quiz Screen -->
+            <div id="quiz-screen">
+                <div class="mb-6">
+                    <span id="question-counter" class="text-sm font-semibold text-indigo-600 uppercase tracking-wider">Pregunta 1 de 10</span>
+                    <h2 id="question-text" class="text-xl font-semibold text-gray-800 mt-2 leading-tight"></h2>
+                </div>
+
+                <div class="space-y-4" id="options-container">
+                    <!-- Options injected here -->
+                </div>
+
+                <!-- Feedback Box -->
+                <div id="feedback-box" class="hidden mt-6 p-4 rounded-xl border flex items-start gap-3">
+                    <div id="feedback-icon" class="mt-1"></div>
+                    <div>
+                        <p id="feedback-title" class="font-bold"></p>
+                        <p id="feedback-text" class="text-sm text-gray-600"></p>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-end">
+                    <button id="next-btn" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors flex items-center gap-2">
+                        Siguiente
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="result-screen" class="hidden text-center fade-in">
+                <div class="mb-6 flex justify-center">
+                    <div class="bg-indigo-100 p-6 rounded-full">
+                        <i data-lucide="award" class="w-16 h-16 text-indigo-600"></i>
+                    </div>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800">¡Cuestionario Completado!</h2>
+                <p class="text-gray-600 mt-2">Has terminado de revisar los conceptos clave.</p>
+                
+                <div class="mt-8 grid grid-cols-2 gap-4">
+                    <div class="bg-green-50 p-4 rounded-xl border border-green-100">
+                        <p class="text-sm text-green-600 font-semibold uppercase">Correctas</p>
+                        <p id="correct-count" class="text-3xl font-bold text-green-700">0</p>
+                    </div>
+                    <div class="bg-red-50 p-4 rounded-xl border border-red-100">
+                        <p class="text-sm text-red-600 font-semibold uppercase">Incorrectas</p>
+                        <p id="incorrect-count" class="text-3xl font-bold text-red-700">0</p>
+                    </div>
+                </div>
+
+                <button onclick="location.reload()" class="mt-8 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-8 rounded-xl transition-all shadow-lg hover:shadow-indigo-200">
+                    Intentar de nuevo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                q: "¿Un conjunto de ciudadanos protestando espontáneamente en una plaza se considera una 'organización' en el sentido administrativo estricto?",
+                options: [
+                    { text: "Verdadero", correct: false, reason: "Carecen de estructura formal y roles permanentes." },
+                    { text: "Falso", correct: true, reason: "Las organizaciones son entidades sociales diseñadas conscientemente con sistemas estructurados." }
+                ]
+            },
+            {
+                q: "¿El fin primordial de las organizaciones del Estado colombiano es generar rentabilidad económica para el gobierno?",
+                options: [
+                    { text: "Verdadero", correct: false, reason: "Ese es el fin de las empresas privadas con ánimo de lucro." },
+                    { text: "Falso", correct: true, reason: "Existen para satisfacer necesidades sociales y garantizar derechos ciudadanos." }
+                ]
+            },
+            {
+                q: "¿Se puede afirmar que una Alcaldía funciona de forma aislada sin que el entorno la afecte?",
+                options: [
+                    { text: "Verdadero", correct: false, reason: "Ninguna institución es totalmente autónoma del exterior." },
+                    { text: "Falso", correct: true, reason: "Son sistemas abiertos que reciben influencias constantes del medio ambiente." }
+                ]
+            },
+            {
+                q: "¿Las empresas privadas se distinguen de las públicas principalmente porque su meta final es el lucro?",
+                options: [
+                    { text: "Verdadero", correct: true, reason: "La rentabilidad económica es el motor de la inversión privada." },
+                    { text: "Falso", correct: false, reason: "A diferencia de las públicas, el lucro es su fin fundamental." }
+                ]
+            },
+            {
+                q: "¿La estructura formal y la asignación de roles son elementos opcionales en una organización?",
+                options: [
+                    { text: "Verdadero", correct: false, reason: "Sin ellos, no hay coordinación técnica ni objetivos claros." },
+                    { text: "Falso", correct: true, reason: "Son componentes esenciales para que una entidad logre sus metas." }
+                ]
+            },
+            {
+                q: "¿Una característica de las organizaciones es que son entidades sociales diseñadas conscientemente?",
+                options: [
+                    { text: "Verdadero", correct: true, reason: "Se crean con una intención y un diseño específico para alcanzar metas." },
+                    { text: "Falso", correct: false, reason: "La intencionalidad es lo que las define administrativamente." }
+                ]
+            },
+            {
+                q: "¿El concepto de 'sistema abierto' implica que la organización ignora las leyes para ser autónoma?",
+                options: [
+                    { text: "Verdadero", correct: false, reason: "Al contrario, el entorno legal influye directamente en su operación." },
+                    { text: "Falso", correct: true, reason: "Significa que intercambia información y energía con su medio ambiente, incluyendo normas." }
+                ]
+            },
+            {
+                q: "¿La asignación técnica de recursos permite que una organización sea eficiente?",
+                options: [
+                    { text: "Verdadero", correct: true, reason: "La gestión técnica de recursos humanos y materiales es clave para el éxito." },
+                    { text: "Falso", correct: false, reason: "Sin organización técnica, los recursos se desperdician." }
+                ]
+            },
+            {
+                q: "¿El intercambio de información con el entorno es irrelevante para una entidad del Estado?",
+                options: [
+                    { text: "Verdadero", correct: false, reason: "Es vital para ajustar políticas a las realidades ciudadanas." },
+                    { text: "Falso", correct: true, reason: "Toda organización pública requiere datos del entorno para servir al ciudadano." }
+                ]
+            },
+            {
+                q: "¿La permanencia en el tiempo es una diferencia clave entre un grupo casual y una organización?",
+                options: [
+                    { text: "Verdadero", correct: true, reason: "Las organizaciones se proyectan en el tiempo mediante su estructura formal." },
+                    { text: "Falso", correct: false, reason: "La estabilidad institucional es una característica propia de la organización." }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const counter = document.getElementById('question-counter');
+
+        function init() {
+            lucide.createIcons();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const data = quizData[currentQuestion];
+            questionText.innerText = data.q;
+            counter.innerText = `Pregunta ${currentQuestion + 1} de ${quizData.length}`;
+            progressBar.style.width = `${(currentQuestion / quizData.length) * 100}%`;
+            
+            optionsContainer.innerHTML = '';
+            data.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl border-2 border-gray-100 hover:border-indigo-200 hover:bg-indigo-50 transition-all font-medium text-gray-700 flex justify-between items-center group";
+                btn.innerHTML = `<span>${opt.text}</span> <i data-lucide="circle" class="w-5 h-5 text-gray-300 group-hover:text-indigo-300"></i>`;
+                btn.onclick = () => selectOption(index);
+                optionsContainer.appendChild(btn);
+            });
+            
+            feedbackBox.className = "hidden mt-6 p-4 rounded-xl border flex items-start gap-3";
+            nextBtn.classList.add('hidden');
+            answered = false;
+            lucide.createIcons();
+        }
+
+        function selectOption(index) {
+            if (answered) return;
+            answered = true;
+
+            const data = quizData[currentQuestion];
+            const isCorrect = data.options[index].correct;
+            
+            if (isCorrect) score++;
+
+            // Update UI for options
+            const buttons = optionsContainer.querySelectorAll('button');
+            buttons.forEach((btn, i) => {
+                btn.classList.remove('hover:border-indigo-200', 'hover:bg-indigo-50');
+                if (data.options[i].correct) {
+                    btn.classList.add('border-green-500', 'bg-green-50');
+                    btn.querySelector('i').outerHTML = '<i data-lucide="check-circle-2" class="w-5 h-5 text-green-500"></i>';
+                } else if (i === index && !isCorrect) {
+                    btn.classList.add('border-red-500', 'bg-red-50');
+                    btn.querySelector('i').outerHTML = '<i data-lucide="x-circle" class="w-5 h-5 text-red-500"></i>';
+                }
+            });
+
+            // Feedback
+            feedbackBox.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackBox.classList.add('bg-green-50', 'border-green-100');
+                feedbackTitle.innerText = "¡Excelente!";
+                feedbackTitle.className = "font-bold text-green-800";
+                feedbackIcon.innerHTML = '<i data-lucide="check" class="text-green-600"></i>';
+            } else {
+                feedbackBox.classList.add('bg-red-50', 'border-red-100');
+                feedbackTitle.innerText = "Incorrecto";
+                feedbackTitle.className = "font-bold text-red-800";
+                feedbackIcon.innerHTML = '<i data-lucide="info" class="text-red-600"></i>';
+            }
+            feedbackText.innerText = data.options[index].reason;
+
+            nextBtn.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        nextBtn.onclick = () => {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        };
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('correct-count').innerText = score;
+            document.getElementById('incorrect-count').innerText = quizData.length - score;
+            progressBar.style.width = "100%";
+            lucide.createIcons();
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
+
